@@ -765,5 +765,7 @@
   "Hide flea price history": "Hide flea price history",
   "Community reported, not in game data": "Community reported, not in game data",
   "Loose Loot": "Loose Loot",
-  "Mortar": "Mortar"
+  "Mortar": "Mortar",
+  "unofficial-fork-notice": "This is an unofficial fork of Tarkov.dev, used to test changes. It is not run by the Tarkov.dev team.",
+  "Go to the official site": "Go to the official site"
 }
