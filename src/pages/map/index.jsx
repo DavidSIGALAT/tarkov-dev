@@ -1312,6 +1312,14 @@ function Map() {
                 } else if (spawn.categories.includes("player")) {
                     if (spawn.sides.includes("pmc") || spawn.sides.includes("all")) {
                         spawnType = "pmc";
+                    } else if (spawn.sides.includes("scav")) {
+                        // player scav spawn points, most of which are bot scav spawns too
+                        if (spawn.categories.includes("sniper")) {
+                            spawnType = "sniper_scav";
+                            markerClass = "sniper-spawn";
+                        } else {
+                            spawnType = "scav";
+                        }
                     } else {
                         //console.error(`Unusual spawn: ${spawn.sides}, ${spawn.categories}`);
                         continue;
@@ -1448,40 +1456,30 @@ function Map() {
                 updateSavedMapSettings();
             }
 
+            const bossEntries = Object.entries(bossSpawnLayers).filter(([bossKey]) => !aiPmcKeys.includes(bossKey));
+            const aiPmcEntries = Object.entries(bossSpawnLayers).filter(([bossKey]) => aiPmcKeys.includes(bossKey));
+            const hasAiPmcLayers = aiPmcEntries.length > 0 || Object.keys(aiPmcLayer._layers).length > 0;
             for (const key in spawnLayers) {
-                if (key === "boss") {
-                    const bossEntries = Object.entries(bossSpawnLayers).filter(
-                        ([bossKey]) => !aiPmcKeys.includes(bossKey),
-                    );
-                    const aiPmcEntries = Object.entries(bossSpawnLayers).filter(([bossKey]) =>
-                        aiPmcKeys.includes(bossKey),
-                    );
-                    const bossParent = {
-                        parentKey: "spawn_boss",
-                        parentName: bossEntries.length > 1 ? tMaps("Bosses") : tMaps("Boss"),
-                        parentImage: `${process.env.PUBLIC_URL}/maps/interactive/spawn_boss.png`,
-                        parentCollapsed: Boolean(mapSettingsRef.current.collapsedGroups?.includes("spawn_boss")),
+                if (key === "pmc" && hasAiPmcLayers) {
+                    // every kind of PMC spawn goes in one "PMC" group: player spawns, AI PMC squads and AI PMC spawn points
+                    const pmcParent = {
+                        parentKey: "spawn_pmc_group",
+                        parentName: tMaps("PMC"),
+                        parentImage: `${process.env.PUBLIC_URL}/maps/interactive/spawn_pmc.png`,
+                        parentCollapsed: Boolean(mapSettingsRef.current.collapsedGroups?.includes("spawn_pmc_group")),
                     };
-                    const aiPmcParent = {
-                        parentKey: "spawn_ai_pmc",
-                        parentName: tMaps("AI PMCs"),
-                        parentImage: `${process.env.PUBLIC_URL}/maps/interactive/spawn_ai_pmc.svg`,
-                        parentCollapsed: Boolean(mapSettingsRef.current.collapsedGroups?.includes("spawn_ai_pmc")),
-                    };
-                    for (const [entries, parent] of [
-                        [bossEntries, bossParent],
-                        [aiPmcEntries, aiPmcParent],
-                    ]) {
-                        for (const [bossKey, bossLayer] of entries) {
-                            addLayer(
-                                bossLayer.layer,
-                                `spawn_boss_${bossKey}`,
-                                "Spawns",
-                                bossLayer.name,
-                                bossLayer.image,
-                                parent,
-                            );
-                        }
+                    if (Object.keys(spawnLayers.pmc._layers).length > 0) {
+                        addLayer(spawnLayers.pmc, "spawn_pmc", "Spawns", tMaps("Players"), undefined, pmcParent);
+                    }
+                    for (const [bossKey, bossLayer] of aiPmcEntries) {
+                        addLayer(
+                            bossLayer.layer,
+                            `spawn_boss_${bossKey}`,
+                            "Spawns",
+                            bossLayer.name,
+                            bossLayer.image,
+                            pmcParent,
+                        );
                     }
                     if (Object.keys(aiPmcLayer._layers).length > 0) {
                         addLayer(
@@ -1490,7 +1488,26 @@ function Map() {
                             "Spawns",
                             categories.spawn_ai_pmc,
                             `${process.env.PUBLIC_URL}/maps/interactive/spawn_ai_pmc.svg`,
-                            aiPmcParent,
+                            pmcParent,
+                        );
+                    }
+                    continue;
+                }
+                if (key === "boss") {
+                    const bossParent = {
+                        parentKey: "spawn_boss",
+                        parentName: bossEntries.length > 1 ? tMaps("Bosses") : tMaps("Boss"),
+                        parentImage: `${process.env.PUBLIC_URL}/maps/interactive/spawn_boss.png`,
+                        parentCollapsed: Boolean(mapSettingsRef.current.collapsedGroups?.includes("spawn_boss")),
+                    };
+                    for (const [bossKey, bossLayer] of bossEntries) {
+                        addLayer(
+                            bossLayer.layer,
+                            `spawn_boss_${bossKey}`,
+                            "Spawns",
+                            bossLayer.name,
+                            bossLayer.image,
+                            bossParent,
                         );
                     }
                     continue;
