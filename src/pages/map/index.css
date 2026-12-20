@@ -512,3 +512,26 @@ img.popup-item {
 .leaflet-pane.leaflet-overlay-pane svg.auto-show .overlay-layer.hidden-layer {
     display: block;
 }
+
+/* boss spawn markers with the boss's portrait in a circle */
+.boss-portrait-marker img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid #d94a4a;
+    box-sizing: border-box;
+    object-fit: cover;
+    background-color: #1b1b1b;
+    box-shadow: 0 0 3px #000;
+}
+
+.boss-portrait-marker.ai-pmc img {
+    border-color: #ff7a1a;
+}
+
+.control-item-image[src*="-portrait"] {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    object-fit: cover;
+}

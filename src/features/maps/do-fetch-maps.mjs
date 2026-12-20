@@ -16,6 +16,11 @@ const bossZoneNameOverrides = {
         ZoneScavBase: { en: "Repair Shop", es: "Taller" },
         ZoneDormitory: { en: "Dorms", es: "Dormitorios" },
     },
+    // ZoneGreenHouses spawn points are split between the Cottages and the Scav Farm.
+    shoreline: {
+        ZonePort: { en: "Pier", es: "Muelle" },
+        ZoneGreenHouses: { en: "Cottages / Scav Farm", es: "Cabañas / Granja Scav" },
+    },
     terminal: {
         Zone2ScavPort29: { en: "Port (sector 2)", es: "Puerto (sector 2)" },
     },
@@ -23,7 +28,18 @@ const bossZoneNameOverrides = {
 
 // Boss spawn points reported by the community that are not in the game data.
 // They have no known chance, so chance is null.
+// With existingZone, the boss is added to the boss spawn points the game already has in that zone
+// instead of new positions.
+// On Shoreline, Sanitar's ZonePort has no spawn points; the boss points of ZonePassClose are all at the Pier.
 const communityBossSpawns = {
+    shoreline: [
+        {
+            mob: "bossSanitar",
+            spawnKey: "ZonePassClose",
+            name: { en: "Pier (community reported)", es: "Muelle (según la comunidad)" },
+            existingZone: true,
+        },
+    ],
     customs: [
         {
             mob: "bossBully",
@@ -54,6 +70,7 @@ class MapsQuery extends APIQuery {
                 spawn.id = spawn.mob;
                 spawn.name = mapsData.mobs[spawn.mob].name;
                 spawn.normalizedName = mapsData.mobs[spawn.mob].normalizedName;
+                spawn.imagePortraitLink = mapsData.mobs[spawn.mob].imagePortraitLink;
                 spawn.escorts = spawn.escorts.map((escort) => {
                     escort.id = escort.mob;
                     escort.name = mapsData.mobs[escort.mob].name;
@@ -75,6 +92,24 @@ class MapsQuery extends APIQuery {
             for (const communitySpawn of communityBossSpawns[map.normalizedName] ?? []) {
                 const bossSpawn = map.bosses.find((spawn) => spawn.mob === communitySpawn.mob);
                 if (!bossSpawn) {
+                    continue;
+                }
+                if (communitySpawn.existingZone) {
+                    const positions = map.spawns
+                        .filter(
+                            (spawn) => spawn.zoneName === communitySpawn.spawnKey && spawn.categories.includes("boss"),
+                        )
+                        .map((spawn) => spawn.position);
+                    if (positions.length === 0) {
+                        continue;
+                    }
+                    bossSpawn.spawnLocations.push({
+                        name: localizedName(communitySpawn.name, language),
+                        spawnKey: communitySpawn.spawnKey,
+                        chance: null,
+                        communityReported: true,
+                        positions,
+                    });
                     continue;
                 }
                 bossSpawn.spawnLocations.push({

@@ -192,6 +192,7 @@ export const useMapImages = () => {
                     return {
                         name: bossSpawn.name,
                         normalizedName: bossSpawn.normalizedName,
+                        imagePortraitLink: bossSpawn.imagePortraitLink,
                         spawnChance: bossSpawn.spawnChance,
                         spawnLocations: bossSpawn.spawnLocations,
                     };
